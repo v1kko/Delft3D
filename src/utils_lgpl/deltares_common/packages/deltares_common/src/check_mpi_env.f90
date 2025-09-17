@@ -98,6 +98,16 @@ function running_in_mpi_environment() result(usempi)
        call get_environment_variable('MP_CHILD', rankstr, lenstr)
        usempi = (lenstr > 0)
     endif
+
+    ! Let the user inform the program, futureproof, allows for non-mpi runs even when mpi is present
+    if (.not. usempi) then
+       call get_environment_variable('DELFT3D_JAMPI', rankstr, lenstr)
+       usempi = (lenstr > 0)
+    ! else
+    !   usempi = .false.
+    endif
+       
+
 end function running_in_mpi_environment
 
 end module check_mpi_env
