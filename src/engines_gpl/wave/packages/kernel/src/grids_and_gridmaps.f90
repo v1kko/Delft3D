@@ -57,6 +57,8 @@ subroutine grids_and_gridmaps (n_swan_grids, n_flow_grids, sr, mode)
    integer                           :: i_swan
    integer                           :: lun              ! file unit
    integer                           :: partitionlocation
+   integer                           :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
+
    logical                           :: exists
    logical                           :: netcdf_files     ! .true.: Flow data is read from  NetCDF file(s)
                                                          !         Wave data is written to NetCDF file(s)
@@ -71,6 +73,7 @@ subroutine grids_and_gridmaps (n_swan_grids, n_flow_grids, sr, mode)
 !
 !! executable statements -------------------------------------------------------
 !
+   call timstrt("grids_and_gridmaps", timhandle)
    if (sr%flowgridfile /= ' ') then
       netcdf_files = .true.
    else
@@ -177,5 +180,5 @@ subroutine grids_and_gridmaps (n_swan_grids, n_flow_grids, sr, mode)
          call make_grid_map(i, j, s, f, s2f, .false.)
       enddo
    enddo
-   
+   call timstop(timhandle)
 end subroutine grids_and_gridmaps

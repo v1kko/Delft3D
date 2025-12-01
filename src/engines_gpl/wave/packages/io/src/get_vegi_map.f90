@@ -31,9 +31,14 @@ subroutine get_vegi_map (sif, vegfil)
 ! Head routine for calling read_bot
 !
 use swan_flow_grid_maps
+use Timers, only: timstrt, timstop
 implicit none
 type(input_fields)          :: sif
 character(*)                :: vegfil
 real                        :: fac =1.
+integer                     :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
+
+   call timstrt("get_vegi_map", timhandle)
    call read_bot (sif%veg     ,sif%mmax  ,sif%nmax  ,vegfil    ,fac )
+   call timstop(timhandle)
 end subroutine get_vegi_map

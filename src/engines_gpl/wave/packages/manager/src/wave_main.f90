@@ -41,6 +41,7 @@ module wave_main
    use wave_mpi
    use meteo
    use dwaves_version_module
+   use Timers, only: timini, timon, timstrt, timstop, timdump
 
    implicit none
 
@@ -56,6 +57,7 @@ module wave_main
 !
    integer                                      :: n_swan_grids ! number of SWAN grids
    integer                                      :: n_flow_grids ! number of FLOW grids
+   integer                                      :: main_timhandle ! timehandle which we need to save
    type(wave_data_type),target                  :: wavedata
    integer :: tmpchar
 
@@ -167,6 +169,7 @@ function wave_master_init(mode_in, mdw_file) result(retval)
    integer                                      :: i_swan       ! counter
    integer                                      :: it01flow     ! reference date obtained from FLOW
    integer                                      :: mtdim
+   integer                                      :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
    real                                         :: tscaleflow   ! basic time unit == flow time step (s)
    real(fp)       , dimension(:,:), allocatable :: x_fp         ! Copy of x-coordinate of grid in flexible precision, needed for external forcing module
    real(fp)       , dimension(:,:), allocatable :: y_fp         ! Copy of y-coordinate of grid in flexible precision, needed for external forcing module
@@ -181,6 +184,13 @@ function wave_master_init(mode_in, mdw_file) result(retval)
 !
 !! executable statements -----------------------------------------------
 !
+   
+   call timini()
+   timon = .true.
+   main_timhandle = 0
+   call timstrt("wave_main", main_timhandle)
+   call timstrt("wave_master_init", timhandle)
+
    retval = 0
    call setmode(wavedata, mode_in)
    !
@@ -364,6 +374,7 @@ function wave_master_init(mode_in, mdw_file) result(retval)
    ! ====================================================================================
    !
    call check_input(swan_run, wavedata)
+   call timstop(timhandle)
 end function wave_master_init
 
 
@@ -427,10 +438,12 @@ function wave_master_step(stepsize) result(retval)
    integer                                      :: ierr
    integer                                      :: iold
    integer                                      :: timtscale    ! time in tscale units, integer representation
+   integer                                      :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
    real(hp)                                     :: tend
 !
 !! executable statements -----------------------------------------------
 !
+   call timstrt("wave_master_step", timhandle)
    retval = 0
    !
    if (wavedata%mode /= stand_alone) then
@@ -541,6 +554,7 @@ function wave_master_step(stepsize) result(retval)
       endif
    endif
    if (numranks>1) call wave_mpi_bcast(SWAN_DONE, ierr)
+   call timstop(timhandle)
 end function wave_master_step
 
 
@@ -602,6 +616,12 @@ function wave_master_finish() result(retval)
    call dealloc_swan(swan_run)
    call finalize_wave_mpi()
    write(*,'(a)') 'Delft3D-WAVE finished normally.'
+
+   call timstop(main_timhandle)
+   if (swan_run%jawriteDetailedTimers) then
+       call timdump("detailed_timers.txt", .false.)
+       write(*,'(a)') 'Detailed timers have been written.' 
+   end if
 end function wave_master_finish
 
 

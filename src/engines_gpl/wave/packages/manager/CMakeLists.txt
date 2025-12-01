@@ -18,11 +18,11 @@ set(oss_dependencies    wave_data
                         deltares_common
                         ec_module
                         wave_io
-                        wave_kernel) 
+                        wave_kernel)
 
 target_link_libraries(${library_name} ${oss_dependencies})
 
-include_directories(${mpi_module_path})
+include_directories(${mpi_module_path} deltares_common)
 
 # Define how the files should be structured within Visual Studio
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${source_files})

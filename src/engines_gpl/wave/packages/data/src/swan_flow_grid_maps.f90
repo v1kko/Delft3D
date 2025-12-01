@@ -33,6 +33,7 @@ module swan_flow_grid_maps
 ! NONE
 !!--declarations----------------------------------------------------------------
    use precision_basics
+   use Timers, only: timstrt, timstop
    !
    type grid_map
       logical :: sferic ! spherical coordinate system (t/f)
@@ -169,13 +170,16 @@ contains
       ! parameters
       integer, intent(in) :: n_swan_grids
       integer, intent(in) :: n_flow_grids
+      integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
       !
       ! body
+      call timstrt("init_grids", timhandle)
       allocate (swan_grids(n_swan_grids))
       allocate (flow_grids(n_flow_grids))
       allocate (swan2flow_maps(n_swan_grids, n_flow_grids))
       allocate (flow2swan_maps(n_swan_grids, n_flow_grids))
       allocate (flow_output_fields(n_flow_grids))
+      call timstop(timhandle)
    end subroutine Init_grids
 !
 !
@@ -186,12 +190,15 @@ contains
       implicit none
       !
       integer :: i_grid
+      integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
       type(grid) :: g
       character(*), intent(in) :: grid_name ! name of grid
       character(4), intent(in) :: grid_file_type ! type of grid file (SWAN/FLOW/COM/TRIM)
       character(6), intent(in) :: xy_loc ! location of xy coords (CORNER/CENTER)
       logical, intent(in) :: flowLinkConnectivity
       character(*), optional :: filename
+
+      call timstrt("alloc_and_get_grid", timhandle)
       !
       ! Assign attributes to grid structure
       !
@@ -239,6 +246,7 @@ contains
          call wavestop(1, '*** ERROR: Grid type '''//trim(grid_file_type)//''' not supported.')
       end select
       g%npts = g%mmax * g%nmax
+      call timstop(timhandle)
    end subroutine alloc_and_get_grid
 !
 !
@@ -258,9 +266,11 @@ contains
       integer :: mNeighbour
       integer :: n
       integer :: nNeighbour
+      integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
       !
       ! body
       !
+      call timstrt("grid_dd_corrections", timhandle)
       do m = 1, mmax
          do n = 1, nmax
             if (kcs(m, n) == 3) then
@@ -299,6 +309,7 @@ contains
             end if
          end do
       end do
+      call timstop(timhandle)
    end subroutine grid_dd_corrections
 !
 !
@@ -338,6 +349,7 @@ contains
       integer :: idvar_s
       integer :: nvert
       integer :: numpli
+      integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
       integer, dimension(:), allocatable :: iflag, nrin, nrx, nry
       integer, dimension(:), allocatable :: vertex
       integer, dimension(:, :), allocatable :: ncontrib
@@ -351,6 +363,7 @@ contains
       type(tpoly), dimension(:), allocatable :: pli_loc
       !
       ! body
+      call timstrt("make_grid_map", timhandle)
       if (present(external_mapper)) then
          gm%ext_mapper = external_mapper
       else
@@ -423,6 +436,7 @@ contains
             !call wavestop(1, "Dimension n_s from ESMF_RegridWeight is zero.")
             write (*, '(a,i0,a,i0,a)') "WARNING Flow grid ", i1, " is not overlapping with WAVE grid ", i2, ". Mapper not filled with weights."
             gm%grids_linked = .false.
+            call timstop(timhandle)
             return
          end if
          allocate (gm%col(gm%n_s), stat=ierror)
@@ -555,6 +569,7 @@ contains
          deallocate (nrx, stat=ierror)
          deallocate (nry, stat=ierror)
       end if
+      call timstop(timhandle)
    end subroutine make_grid_map
 !
 !
@@ -571,8 +586,10 @@ contains
       !
       ! locals
       integer :: ice_
+      integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
       !
       ! body
+      call timstrt("alloc_input_fields", timhandle)
       if (present(ice)) then
          ice_ = ice
       else
@@ -626,6 +643,7 @@ contains
          inpfld%ice_frac = 0.0
          inpfld%floe_dia = 0.0
       end if
+      call timstop(timhandle)
    end subroutine alloc_input_fields
 !
 !
@@ -638,6 +656,7 @@ contains
       type(input_fields) :: inpfld
       type(swan_type) :: sr
       integer :: itide
+      integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
       !
       ! locals
       !
@@ -646,6 +665,7 @@ contains
       real :: cartDir
       ! body
       !
+      call timstrt("init_input_fields", timhandle)
       ! Initialise arrays with overall values from swan input
       !
       inpfld%s1 = sr%zeta(itide)
@@ -661,6 +681,7 @@ contains
       cartDir = cartDir * d2r
       inpfld%windu = sr%wvel(itide) * cos(cartDir)
       inpfld%windv = sr%wvel(itide) * sin(cartDir)
+      call timstop(timhandle)
    end subroutine init_input_fields
 !
 !
@@ -676,8 +697,10 @@ contains
       !
       ! locals
       integer :: ice_
+      integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
       !
       ! body
+      call timstrt("dealloc_input_fields", timhandle)
       if (present(ice)) then
          ice_ = ice
       else
@@ -703,6 +726,7 @@ contains
          deallocate (inpfld%ice_frac, stat=ierr)
          deallocate (inpfld%floe_dia, stat=ierr)
       end if
+      call timstop(timhandle)
    end subroutine dealloc_input_fields
 !
 !
@@ -712,9 +736,11 @@ contains
       !
       type(output_fields) :: outfld
       integer :: ierr
+      integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
       !
       ! Deallocate variables
       !
+      call timstrt("dealloc_output_fields", timhandle)
       deallocate (outfld%hs, stat=ierr)
       deallocate (outfld%dir, stat=ierr)
       deallocate (outfld%dirc, stat=ierr)
@@ -754,6 +780,7 @@ contains
          deallocate (outfld%add_out_vals, stat=ierr)
          deallocate (outfld%add_out_names, stat=ierr)
       end if
+      call timstop(timhandle)
    end subroutine dealloc_output_fields
 !
 !
@@ -761,8 +788,11 @@ contains
    subroutine alloc_output_fields(g, outfld)
       implicit none
       !
+      integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
       type(grid) :: g
       type(output_fields) :: outfld
+
+      call timstrt("alloc_output_fields", timhandle)
       !
       ! Assign grid dimensions
       !
@@ -853,6 +883,7 @@ contains
          outfld%add_out_vals = 0.
          outfld%add_out_names = ' '
       end if
+      call timstop(timhandle)
    end subroutine alloc_output_fields
 !
 !
@@ -878,9 +909,11 @@ contains
       integer :: ipt
       integer :: localErr
       integer :: pcount
+      integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
       !
       ! Body
       !
+      call timstrt("makedomainbndpol", timhandle)
       ! Defined in module geometry_module: xpl, ypl, zpl, npl, xymis
       if (allocated(xpl)) deallocate (xpl, ypl, zpl, stat=localErr)
       allocate (xpl(1), ypl(1), zpl(1), stat=localErr)
@@ -903,6 +936,7 @@ contains
          xpl(npl) = dmiss
          ypl(npl) = dmiss
       end do
+      call timstop(timhandle)
    end subroutine makedomainbndpol
 
 end module swan_flow_grid_maps

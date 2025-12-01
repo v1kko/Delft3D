@@ -41,6 +41,7 @@ subroutine swan_tot(n_swan_grids, n_flow_grids, wavedata, selectedtime)
    use meteo
    use m_deletehotfile
    use write_swan_datafile, only: write_swan_file
+   use Timers, only: timstrt, timstop
    !
    implicit none
 !
@@ -61,6 +62,7 @@ subroutine swan_tot(n_swan_grids, n_flow_grids, wavedata, selectedtime)
    integer :: itidewrite
    integer :: lunhot
    integer :: offset
+   integer, save :: timhandles(3) = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
    real(fp) :: wave_timezone
    real(fp) :: wave_timmin
    real :: mult
@@ -85,6 +87,8 @@ subroutine swan_tot(n_swan_grids, n_flow_grids, wavedata, selectedtime)
 !
 !! executable statements -------------------------------------------------------
 !
+
+   call timstrt("swan_tot", timhandles(1))
    !
    ! check to see if a wave map should be written
    !
@@ -171,6 +175,7 @@ subroutine swan_tot(n_swan_grids, n_flow_grids, wavedata, selectedtime)
          ! when meteo data has not been obtained from FLOW
          !
          if (dom%n_extforces > 0) then
+            call timstrt("swan_tot_extforces", timhandles(2))
             wave_timezone = real(swan_run%tzone, fp)
             wave_timmin = real(wavedata%time%timmin, fp)
             success = meteoupdate(swan_grids(i_swan)%grid_name, wavedata%time%refdate, wave_timezone, wave_timmin)
@@ -206,8 +211,10 @@ subroutine swan_tot(n_swan_grids, n_flow_grids, wavedata, selectedtime)
                !                    & patm_fp   , 0     )
                !call checkmeteoresult_wave(success)
                !swan_input_fields%patm = real(patm_fp, sp)
+               call timstop(timhandles(2))
             end if
             if (dom%ice > 0) then
+               call timstrt("swan_tot_ice", timhandles(3))
                !
                ! update ice_frac array
                !
@@ -228,6 +235,7 @@ subroutine swan_tot(n_swan_grids, n_flow_grids, wavedata, selectedtime)
                                    & floe_dia_fp, 0)
                call checkmeteoresult_wave(success)
                swan_input_fields%floe_dia = real(floe_dia_fp, sp)
+               call timstop(timhandles(3))
             end if
             !
             ! Deallocate buffer
@@ -533,4 +541,5 @@ subroutine swan_tot(n_swan_grids, n_flow_grids, wavedata, selectedtime)
          end if
       end if
    end do ! time steps
+   call timstop(timhandles(1))
 end subroutine swan_tot

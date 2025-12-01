@@ -94,6 +94,7 @@ module swan_input
 !!--pseudo code and references--------------------------------------------------
 ! NONE
 !!--declarations----------------------------------------------------------------
+   use Timers, only: timstrt, timstop
    use wave_data
    use handles
    use table_handles
@@ -264,6 +265,7 @@ module swan_input
       logical :: windgrowth
       logical :: flowLinkConnectivity ! false: (default) use netlink connectivity from DFlowFM, true: use flowlink connectivity from DFlowFM
       logical :: keepinput
+      logical :: jawriteDetailedTimers
       !
       real :: alpw
       real :: alfa
@@ -1271,6 +1273,7 @@ contains
       call prop_get(mdw_ptr, 'Output', 'NetCDFSinglePrecision', sr%netcdf_sp)
       call prop_get(mdw_ptr, 'Output', 'KeepINPUT', sr%keepinput)
       call prop_get(mdw_ptr, 'Output', 'ncFormat', par)
+      call prop_get(mdw_ptr, 'Output', 'jawriteDetailedTimers', sr%jawriteDetailedTimers)
       call set_ncmode(wavedata%output, ncu_format_to_cmode(par))
       !
       sr%output_ice = 0
@@ -2332,12 +2335,15 @@ contains
       integer :: itide
       integer :: inest
       integer :: calccount
+      integer, save :: timhandle = 0
       real :: wdir
       real :: wvel
       real(hp) :: xymiss
       character(37) :: curlif
       type(swan_type) :: sr
       type(wave_data_type) :: wavedata
+
+      call timstrt("write_swan_input",timhandle)
       !
       curlif = sr%dom(inest)%curlif(1:37)
       wvel = sr%wvel(itide)
@@ -2361,7 +2367,7 @@ contains
                       & sr%cdd, sr%css, sr%sferic, sr)
       end if
       !
-
+      call timstop(timhandle)
    end subroutine write_swan_input
 !
 !
@@ -2379,6 +2385,7 @@ contains
       integer, intent(in) :: calccount
       integer, intent(in) :: itide
       integer, intent(in) :: nttide
+      integer, save :: timhandle = 0
       character(*), intent(in) :: filnam
       type(swan_type) :: sr
       type(wave_data_type) :: wavedata
@@ -2399,6 +2406,7 @@ contains
 !
 !! executable statements -------------------------------------------------------
 !
+      call timstrt("update_swan_inp",timhandle)
       write (*, '(2a)') 'Updating pre-existing INPUT file: ', trim(filnam)
       !
       open (newunit=old_input, file=filnam, form='formatted', status='old', iostat=ierr)
@@ -2454,7 +2462,7 @@ contains
       end do
       close (old_input)
       close (new_input)
-
+      call timstop(timhandle)
    end subroutine update_swan_inp
 !
 !
@@ -2570,6 +2578,7 @@ contains
       integer :: shape
       integer :: loc
       integer :: nuerr
+      integer, save :: timhandle = 0
       logical :: exists
       logical :: frame
       real :: alpb
@@ -2618,6 +2627,7 @@ contains
 !
 !! executable statements -------------------------------------------------------
 !
+      call timstrt("write_swan_inp",timhandle)
       ! The following output string is optionally used on several locations
       !
       tbegc = datetime_to_string(wavedata%time%refdate, wavedata%time%timsec)
@@ -4036,6 +4046,7 @@ contains
             call wavestop(1, '*** ERROR: While copying INPUT to ', trim(fname))
          end if
       end if
+      call timstop(timhandle)
 !
 !
 !

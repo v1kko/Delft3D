@@ -3,11 +3,15 @@ subroutine get_swan_depth (sif,botfil)
 ! Head routine for calling read_bot
 !
 use swan_flow_grid_maps
+use Timers, only: timstrt, timstop
 implicit none
 type(input_fields)          :: sif
 character(*)                :: botfil
 real                        :: fac =1.
+integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
+   call timstrt("get_swan_depth", timhandle)
    call read_bot (sif%dps     ,sif%mmax  ,sif%nmax  ,botfil    ,fac )
+   call timstop(timhandle)
 end subroutine get_swan_depth
 
 

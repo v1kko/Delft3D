@@ -33,6 +33,7 @@ module update_waves
 ! NONE
 !!--declarations----------------------------------------------------------------
 use precision_basics
+use Timers, only: timstrt, timstop
 ! Module parameters
 !
     integer :: luniwp = -1  ! Unibest wave conditions input file unit
@@ -56,6 +57,7 @@ subroutine update_wavecond(sr,wavetime)
    integer                    :: namlen
    integer                    :: nwavec
    integer                    :: nwav
+   integer                    :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
    real                       :: hsig
    real                       :: ms
    real                       :: timhr
@@ -73,6 +75,8 @@ subroutine update_wavecond(sr,wavetime)
    character(232)             :: model
    !
    data isdir /0, 0, 1, 0, 0, 0, 1/
+
+   call timstrt("update_wavecond", timhandle)
 
    ! Test if UNIBEST md-vwac file exists
    !
@@ -184,6 +188,7 @@ subroutine update_wavecond(sr,wavetime)
       call setswn(sr%nnest, hsig, tpeak, wavedir, ms, sr)
    else
    endif
+   call timstop(timhandle)
 end subroutine update_wavecond
 !
 !
@@ -199,10 +204,12 @@ subroutine update_wavecond_mdw(sr,wavetime)
    !
    integer                    :: i
    integer                    :: n
+   integer                    :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
    real                       :: timhr
    character(256)             :: errorstring
    type(swan_bnd), pointer    :: bnd
 
+   call timstrt("update_wavecond_mdw", timhandle)
    timhr = wavetime%timmin/60.0
    !
    if (sr%ts_wl(1)>0) then
@@ -257,6 +264,7 @@ subroutine update_wavecond_mdw(sr,wavetime)
          if (n==1) bnd%dirspread=bnd%dirspread(1)
       endif
    enddo
+   call timstop(timhandle)
 end subroutine update_wavecond_mdw
 !
 !
@@ -275,6 +283,7 @@ subroutine iniswn(nnest     , sr)
 !
     type(swan_type)                    :: sr
     integer              , intent(in)  :: nnest
+    integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
 !
 ! Local variables
 !
@@ -284,6 +293,7 @@ subroutine iniswn(nnest     , sr)
 !
 !! executable statements -------------------------------------------------------
 !
+    call timstrt("iniswn", timhandle)
     nbound = sr%nbound
     do i = 1, nbound
        parread = sr%bnd(i)%parread
@@ -295,6 +305,7 @@ subroutine iniswn(nnest     , sr)
           endif
        endif
     enddo
+    call timstop(timhandle)
 end subroutine iniswn
 !
 !
@@ -327,10 +338,12 @@ subroutine setswn(nnest     ,hs        ,per       ,dir       ,dd        , &
     integer :: nsect
     integer :: parread
     integer :: sec
+    integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
     type(swan_bnd), pointer :: bnd
 !
 !! executable statements -------------------------------------------------------
 !
+    call timstrt("setswn", timhandle)
     nbound = sr%nbound
     do i = 1, nbound
        bnd => sr%bnd(i)
@@ -360,6 +373,7 @@ subroutine setswn(nnest     ,hs        ,per       ,dir       ,dd        , &
           enddo
        endif
     enddo
+    call timstop(timhandle)
 end subroutine setswn
 !
 !
@@ -390,6 +404,7 @@ subroutine varcon(fname     ,timmin    ,result    ,isdir     ,nres )
     integer                        :: iuntim
     integer                        :: ncol
     integer                        :: nt
+    integer :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
     real                           :: a
     real                           :: b
     real                           :: facrad
@@ -402,6 +417,7 @@ subroutine varcon(fname     ,timmin    ,result    ,isdir     ,nres )
 !
 !! executable statements -------------------------------------------------------
 !
+    call timstrt("varcon", timhandle)
     pi = 4.*atan(1.)
     facrad = pi/180.
     open (newunit = iuntim, file = fname, err = 999)
@@ -477,6 +493,7 @@ subroutine varcon(fname     ,timmin    ,result    ,isdir     ,nres )
   500 continue
     !
     close (iuntim)
+    call timstop(timhandle)
     return
     !
   998 continue
@@ -485,6 +502,7 @@ subroutine varcon(fname     ,timmin    ,result    ,isdir     ,nres )
   999 continue
     write (*, *) ' Varcon - Error opening file ', fname
     call wavestop(1, ' Varcon - Error opening file '//trim(fname))
+    call timstop(timhandle)
 end subroutine varcon
 
 

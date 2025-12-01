@@ -36,6 +36,7 @@ subroutine get_flow_fields (i_flow, i_swan, sif, fg, sg, f2s, wavedata, sr, flow
    use swan_input
    use flow_data
    use wave_data
+   use Timers, only: timstrt, timstop
    !
    implicit none
 !
@@ -57,6 +58,7 @@ subroutine get_flow_fields (i_flow, i_swan, sif, fg, sg, f2s, wavedata, sr, flow
    integer            :: i
    integer            :: j
    integer            :: iprint       = 0
+   integer            :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
    real               :: alpb         = 0.0
    real               :: dummy        = -999.0
    real               :: maxval
@@ -97,6 +99,7 @@ subroutine get_flow_fields (i_flow, i_swan, sif, fg, sg, f2s, wavedata, sr, flow
    !
    ! Allocate memory swan input fields defined on flow grid
    !
+   call timstrt("get_flow_fields", timhandle)
    call alloc_input_fields(fg, fif, wavedata%mode)
    !
    if (sr%dom(i_swan)%qextnd(q_bath)>0) then
@@ -355,4 +358,5 @@ if (sr%swveg .and. sr%dom(1)%qextnd(q_veg) >= 1) then
    ! Deallocate memory swan input fields defined on flow grid
    !
    call dealloc_input_fields(fif, wavedata%mode)
+   call timstop(timhandle)
 end subroutine get_flow_fields

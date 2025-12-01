@@ -39,6 +39,7 @@ subroutine run_swan (casl)
     use swan_input
     use wave_mpi, only: numranks, wave_mpi_bcast, wave_mpi_barrier, engine_comm_world, MPI_SUCCESS, SWAN_GO
     use system_utils, only: SCRIPT_EXTENSION
+    use Timers, only: timstrt, timstop
     !
     implicit none
 !
@@ -48,6 +49,7 @@ subroutine run_swan (casl)
     integer                 :: ind
     integer                 :: strlen 
     integer                 :: nuerr
+    integer                 :: timhandle = 0! Timer handle, initialized so it becomes a subroutine variable that keeps its value between subroutine calls
     logical                 :: ex
     character(*)            :: casl
     character(4)            :: labl     
@@ -58,6 +60,7 @@ subroutine run_swan (casl)
 !
 !! executable statements -------------------------------------------------------
 !
+    call timstrt("run_swan", timhandle)
     labl   = ' '
     !
     ! SWAN execution
@@ -159,4 +162,5 @@ subroutine run_swan (casl)
     call rm_del('AICENOW')
     string = 'fname'
     call rm_del(string) 
+    call timstop(timhandle)
 end subroutine run_swan
