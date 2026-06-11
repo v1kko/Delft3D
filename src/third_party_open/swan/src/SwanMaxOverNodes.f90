@@ -73,12 +73,12 @@ subroutine SwanMaxOverNodes ( rval )
     !
 !PUN    if ( MNPROC==1 ) return
     !
-!TIMG    call SWTSTA(202)
+    call SWTSTA(202)
     maxval = 0.
     count  = 1
 !PUN    call MPI_ALLREDUCE ( rval, maxval, count, MPI_REAL4, MPI_MAX, COMM, IERR )
     !
     rval = maxval
-!TIMG    call SWTSTO(202)
+    call SWTSTO(202)
     !
 end subroutine SwanMaxOverNodes

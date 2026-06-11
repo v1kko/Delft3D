@@ -4517,8 +4517,8 @@
 !     SWDECOMP                                                            40.31
 !JAC!     SWBLKCOL                                                            40.31
 !     SWCOPI                                                              40.31
-!TIMG!     SWTSTA                                                              40.31
-!TIMG!     SWTSTO                                                              40.31
+!     SWTSTA                                                              40.31
+!     SWTSTO                                                              40.31
 !     TXPBLA : Removes leading and trailing blanks in string              40.41
 !
       LOGICAL STPNOW                                                      34.01
@@ -4566,12 +4566,12 @@
 !     --- Carry out domain decomposition meant for                        40.31
 !         distributed-memory approach                                     40.31
 
-!TIMG      CALL SWTSTA(211)                                                    40.31
+      CALL SWTSTA(211)                                                    40.31
       CALL SWDECOMP                                                       40.31
-!TIMG      CALL SWTSTO(211)                                                    40.31
+      CALL SWTSTO(211)                                                    40.31
       IF (STPNOW()) RETURN                                                40.31
 
-!TIMG      CALL SWTSTA(212)                                                    40.31
+      CALL SWTSTA(212)                                                    40.31
 
 !     --- Create copy of parts of KGRPGL for each subdomain -> KGRPNT     40.31
 
@@ -4638,14 +4638,14 @@
       END IF                                                              40.31
       IF(ALLOCATED(IARR)) DEALLOCATE(IARR)                                40.31
 
-!TIMG      CALL SWTSTO(212)                                                    40.31
+      CALL SWTSTO(212)                                                    40.31
 !JAC
 !JAC!     --- Colour subdomains with red, yellow, green and black             40.31
 !JAC
 !JAC      MCOLR = .FALSE.                                                     40.31
-!JAC!TIMG      CALL SWTSTA(215)                                                    40.31
+!JAC      CALL SWTSTA(215)                                                    40.31
 !JAC      CALL SWBLKCOL ( MCOLR, KGRPNT )                                     40.31
-!JAC!TIMG      CALL SWTSTO(215)                                                    40.31
+!JAC      CALL SWTSTO(215)                                                    40.31
 !JAC      IF (STPNOW()) RETURN                                                40.31
 
       ISTAT = 0

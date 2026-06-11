@@ -75,6 +75,7 @@ endif(UNIX)
 set_source_files_properties(${checkout_src_root}/third_party_open/swan/src/ocpids.F
                             ${checkout_src_root}/third_party_open/swan/src/swancom1.F
                             ${checkout_src_root}/third_party_open/swan/src/swanmain.F
+                            ${checkout_src_root}/third_party_open/swan/src/swanser.for
                             ${checkout_src_root}/third_party_open/swan/src/swanparll.F
                             ${checkout_src_root}/third_party_open/swan/src/swmod2.F
                             PROPERTIES COMPILE_OPTIONS "${file_preprocessor_flag}")

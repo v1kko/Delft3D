@@ -394,9 +394,9 @@
 !     HSOBND: Generates warning if comp. and prescr. Hs differ more than  32.01
 !             a fraction HSRERR at the up-wave boundary                   32.01
 !     SWOUTP
-!TIMG!     SWPRTI                                                              40.23
-!TIMG!     SWTSTA                                                              40.23
-!TIMG!     SWTSTO                                                              40.23
+!     SWPRTI                                                              40.23
+!     SWTSTA                                                              40.23
+!     SWTSTO                                                              40.23
 !     MSGERR : Handles error messages according to severity               40.41
 !     NUMSTR : Converts integer/real to string                            40.41
 !     TXPBLA : Removes leading and trailing blanks in string              40.41
@@ -449,10 +449,10 @@
 !ADC      IF ( IT.EQ.0 ) THEN
 !
 !     --- initialize various data
-!TIMG
-!TIMG      DCUMTM(:,1:2) = 0D0                                                 40.23
-!TIMG      NCUMTM(:)     = 0                                                   40.23
-!TIMG      CALL SWTSTA(1)                                                      40.23
+
+      DCUMTM(:,1:2) = 0D0                                                 40.23
+      NCUMTM(:)     = 0                                                   40.23
+      CALL SWTSTA(1)                                                      40.23
 
       LEVERR=0                                                            40.23
       MAXERR=1                                                            34.01
@@ -465,14 +465,14 @@
       RUNMADE          =.FALSE.                                           BJXX
       LOPS             =.FALSE.                                           BJXX
 
-!TIMG      CALL SWTSTA(2)                                                      40.23
+      CALL SWTSTA(2)                                                      40.23
       CALL SWINIT (INERR)                                                 40.31 34.01
 !PUN      IF ( MNPROC>1 ) THEN                                                40.95
 !PUN         CALL SwanReadfort18                                              40.95
 !PUN!NADC         CALL MSG_TABLE()                                                 40.95
 !PUN!NADC         CALL MSG_START()                                                 40.95
 !PUN      ENDIF                                                               40.95
-!TIMG      CALL SWTSTO(2)                                                      40.23
+      CALL SWTSTO(2)                                                      40.23
       IF (INERR.GT.0) RETURN                                              34.01
       IF (STPNOW()) RETURN                                                34.01
 !
@@ -484,9 +484,9 @@
 
 !       --- read and process user commands
 
-!TIMG        CALL SWTSTA(3)                                                    40.23
+        CALL SWTSTA(3)                                                    40.23
         CALL SWREAD (COMPUT)                                              40.31 30.90
-!TIMG        CALL SWTSTO(3)                                                    40.23
+        CALL SWTSTO(3)                                                    40.23
         IF (STPNOW()) RETURN                                              34.01
 
 !       --- if last command was STOP then exit from repeat
@@ -521,12 +521,12 @@
 
 !       --- do some preparations before computation                       40.31
 
-!TIMG        CALL SWTSTA(4)                                                    40.23
+        CALL SWTSTA(4)                                                    40.23
         CALL SWPREP ( BSPECS, BGRIDP, CROSS , XCGRID, YCGRID, KGRPNT,     40.31
      &                KGRBND, SPCDIR, SPCSIG )                            40.31
         IF (OPTG.EQ.5) CALL SwanPrepComp ( CROSS )                        40.80
         IF (STPNOW()) RETURN                                              40.80
-!TIMG        CALL SWTSTO(4)                                                    40.23
+        CALL SWTSTO(4)                                                    40.23
 
 !       --- check all possible flags and if necessary change
 !           if option is not correct
@@ -552,9 +552,9 @@
            RETURN                                                         40.41
         END IF                                                            40.41
 
-!TIMG        CALL SWTSTA(5)                                                    40.23
+        CALL SWTSTA(5)                                                    40.23
         CALL SWRBC(COMPDA)                                                40.31
-!TIMG        CALL SWTSTO(5)                                                    40.23
+        CALL SWTSTO(5)                                                    40.23
 
 !       --- setup a vertex list
 
@@ -613,10 +613,10 @@
 !
 !             --- compute default initial conditions
 !
-!TIMG              CALL SWTSTA(6)                                              40.23
+              CALL SWTSTA(6)                                              40.23
               CALL SWINCO ( AC2   , COMPDA, XCGRID, YCGRID,               40.31
      &                      KGRPNT, SPCDIR, SPCSIG, XYTST )               40.31
-!TIMG              CALL SWTSTO(6)                                              40.23
+              CALL SWTSTO(6)                                              40.23
 !
 !             --- reset ICOND to prevent second computation of
 !                 initial condition
@@ -723,7 +723,7 @@
 !
 !           --- update boundary conditions and input fields
 !
-!TIMG            CALL SWTSTA(7)                                                40.23
+            CALL SWTSTA(7)                                                40.23
             CALL SNEXTI ( BSPECS, BGRIDP, COMPDA, AC1   , AC2   ,         40.31
      &                    SPCSIG, SPCDIR, XCGRID, YCGRID, KGRPNT,         40.31
      &                    XYTST , DEPTH , WLEVL , FRIC  , UXB   ,         40.31
@@ -731,7 +731,7 @@
      &                    AICEF , HICEF ,                                 41.75
      &                    WYI   )
 !COH     &                    WYI   , z2w   , uv2w  )                         41.61
-!TIMG            CALL SWTSTO(7)                                                40.23
+            CALL SWTSTO(7)                                                40.23
             IF (STPNOW()) RETURN                                          34.01
 !
 !           --- synchronize nodes
@@ -746,7 +746,7 @@
 !
 !             --- compute action density for current time step
 !
-!TIMG              CALL SWTSTA(8)                                              40.23
+              CALL SWTSTA(8)                                              40.23
               IF (OPTG.NE.5) THEN                                         40.80
 !                structured grid                                          40.80
                  CALL SWCOMP( AC1   , AC2   , COMPDA, SPCDIR, SPCSIG,     40.31
@@ -758,7 +758,7 @@
      &                                  SPCSIG, SPCDIR, XYTST ,           40.80
      &                                  CROSS , IT    )                   40.80
               ENDIF                                                       40.80
-!TIMG              CALL SWTSTO(8)                                              40.23
+              CALL SWTSTO(8)                                              40.23
               IF (STPNOW()) RETURN                                        34.01
 !
 !             --- set ICOND=4 for stationary computation, for next
@@ -879,10 +879,10 @@
 
 !           --- carry out the output requests
 
-!TIMG            CALL SWTSTA(9)                                                40.30
+            CALL SWTSTA(9)                                                40.30
             CALL SWOUTP ( AC2   , SPCSIG, SPCDIR, COMPDA, XYTST ,         40.31
      &                    KGRPNT, XCGRID, YCGRID, OURQT )                 40.51 40.31
-!TIMG            CALL SWTSTO(9)                                                40.30
+            CALL SWTSTO(9)                                                40.30
             IF (STPNOW()) RETURN                                          40.30
 !
             IF (ERRPTS.GT.0) REWIND(ERRPTS)                               30.50
@@ -914,7 +914,7 @@
 !ADC         CALL ComputeRadiationStresses ( AC2, SPCDIR, SPCSIG )
 !ADC      ENDIF
 !
-!TIMG      CALL SWTSTO(1)                                                      40.23
+      CALL SWTSTO(1)                                                      40.23
 !ADC!
 !ADC      IF ( IT.EQ.MTC ) THEN                                               41.20
 !
@@ -956,7 +956,7 @@
 !         output requests in case of parallel computation                 40.30
 
       CALL SWSYNC                                                         40.30
-!TIMG      CALL SWTSTA(9)                                                      40.30
+      CALL SWTSTA(9)                                                      40.30
       IF ( PARLL ) THEN                                                   40.30
          ALLOCATE (BLKND(MXC*MYC))                                        40.51 40.41
          BLKND = REAL(INODE)                                              40.41
@@ -984,9 +984,9 @@
 !PUN            DEALLOCATE(BLKNDC)                                            41.36
 !PUN         ENDIF                                                            41.36
 !PUN      ENDIF                                                               41.36
-!TIMG      CALL SWTSTO(9)                                                      40.30
+      CALL SWTSTO(9)                                                      40.30
 !
-!TIMG      CALL SWPRTI                                                         40.23
+      CALL SWPRTI                                                         40.23
 !
       INQUIRE(UNIT=PRINTF,OPENED=LOPEN)                                   40.30
       IF (LOPEN) CLOSE(PRINTF)                                            40.30

@@ -73,12 +73,12 @@ subroutine SwanSumOverNodes ( rval )
     !
 !PUN    if ( MNPROC==1 ) return
     !
-!TIMG    call SWTSTA(202)
+    call SWTSTA(202)
     sumval = 0.
     count  = 1
 !PUN    call MPI_ALLREDUCE ( rval, sumval, count, MPI_REAL4, MPI_SUM, COMM, IERR )
     !
     rval = sumval
-!TIMG    call SWTSTO(202)
+    call SWTSTO(202)
     !
 end subroutine SwanSumOverNodes

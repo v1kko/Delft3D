@@ -73,12 +73,12 @@ subroutine SwanMinOverNodes ( rval )
     !
 !PUN    if ( MNPROC==1 ) return
     !
-!TIMG    call SWTSTA(202)
+    call SWTSTA(202)
     minval = 0.
     count  = 1
 !PUN    call MPI_ALLREDUCE ( rval, minval, count, MPI_REAL4, MPI_MIN, COMM, IERR )
     !
     rval = minval
-!TIMG    call SWTSTO(202)
+    call SWTSTO(202)
     !
 end subroutine SwanMinOverNodes

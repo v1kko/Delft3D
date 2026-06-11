@@ -914,8 +914,8 @@
 !                      to all other processes of the group
 !     MSGERR           Writes error message
 !     STRACE           Tracing routine for debugging
-!TIMG!     SWTSTA           Start timing for a section of code
-!TIMG!     SWTSTO           Stop timing for a section of code
+!     SWTSTA           Start timing for a section of code
+!     SWTSTO           Stop timing for a section of code
 !     TXPBLA           Removes leading and trailing blanks in string
 !
 !  9. Subroutines calling
@@ -941,7 +941,7 @@
 !     --- if not parallel, return
       IF (.NOT.PARLL) RETURN
 
-!TIMG      CALL SWTSTA(201)
+      CALL SWTSTA(201)
 #ifdef USE_MPI
 #ifdef SWANEXE
       CALL MPI_BCAST ( IPTR, ILEN, ITYPE, MASTER-1,
@@ -961,7 +961,7 @@
          RETURN
       END IF
 #endif
-!TIMG      CALL SWTSTO(201)
+      CALL SWTSTO(201)
 
       RETURN
       END
@@ -1386,8 +1386,8 @@
 !                      distribute the result back to all processes
 !     MSGERR           Writes error message
 !     STRACE           Tracing routine for debugging
-!TIMG!     SWTSTA           Start timing for a section of code
-!TIMG!     SWTSTO           Stop timing for a section of code
+!     SWTSTA           Start timing for a section of code
+!     SWTSTO           Stop timing for a section of code
 !     TXPBLA           Removes leading and trailing blanks in string
 !
 !  9. Subroutines calling
@@ -1415,7 +1415,7 @@
 
       ALLOCATE(ITEMP(ILEN))
 
-!TIMG      CALL SWTSTA(202)
+      CALL SWTSTA(202)
 #ifdef USE_MPI
 #ifdef SWANEXE
       CALL MPI_ALLREDUCE ( IARR, ITEMP, ILEN, SWINT,
@@ -1436,7 +1436,7 @@
       END IF
 #endif
       IARR = ITEMP
-!TIMG      CALL SWTSTO(202)
+      CALL SWTSTO(202)
 
       DEALLOCATE(ITEMP)
 
@@ -1535,8 +1535,8 @@
 !                      distribute the result back to all processes
 !     MSGERR           Writes error message
 !     STRACE           Tracing routine for debugging
-!TIMG!     SWTSTA           Start timing for a section of code
-!TIMG!     SWTSTO           Stop timing for a section of code
+!     SWTSTA           Start timing for a section of code
+!     SWTSTO           Stop timing for a section of code
 !     TXPBLA           Removes leading and trailing blanks in string
 !
 !  9. Subroutines calling
@@ -1564,7 +1564,7 @@
 
       ALLOCATE(TEMP(ILEN))
 
-!TIMG      CALL SWTSTA(202)
+      CALL SWTSTA(202)
 #ifdef USE_MPI
 #ifdef SWANEXE
       CALL MPI_ALLREDUCE ( ARR, TEMP, ILEN, SWREAL,
@@ -1585,7 +1585,7 @@
       END IF
 #endif
       ARR = TEMP
-!TIMG      CALL SWTSTO(202)
+      CALL SWTSTO(202)
 
       DEALLOCATE(TEMP)
 
@@ -3088,8 +3088,8 @@
 !JAC!     STRACE           Tracing routine for debugging
 !JAC!     SWRECVNB         Data is received from a neighbour
 !JAC!     SWSENDNB         Data is sent to a neighbour
-!JAC!TIMG!     SWTSTA           Start timing for a section of code
-!JAC!TIMG!     SWTSTO           Stop timing for a section of code
+!JAC!     SWTSTA           Start timing for a section of code
+!JAC!     SWTSTO           Stop timing for a section of code
 !JAC!
 !JAC      LOGICAL STPNOW
 !JAC!
@@ -3135,7 +3135,7 @@
 !JAC      IPR = RESHAPE((/2,4,2,3,1,3,1,4/), (/2,4/))
 !JAC      IPS = RESHAPE((/1,3,1,4,2,4,2,3/), (/2,4/))
 !JAC
-!JAC!TIMG      CALL SWTSTA(203)
+!JAC      CALL SWTSTA(203)
 !JAC
 !JAC      ISWP = MAX(1,SWPDIR)
 !JAC
@@ -3211,7 +3211,7 @@
 !JAC
 !JAC      END DO
 !JAC
-!JAC!TIMG      CALL SWTSTO(203)
+!JAC      CALL SWTSTO(203)
 !JAC
 !JAC      RETURN
 !JAC      END
@@ -3309,8 +3309,8 @@
 !     STRACE           Tracing routine for debugging
 !     SWRECVNB         Data is received from a neighbour
 !     SWSENDNB         Data is sent to a neighbour
-!TIMG!     SWTSTA           Start timing for a section of code
-!TIMG!     SWTSTO           Stop timing for a section of code
+!     SWTSTA           Start timing for a section of code
+!     SWTSTO           Stop timing for a section of code
 !
       LOGICAL STPNOW
 !
@@ -3349,7 +3349,7 @@
 !     --- if not parallel, return
       IF (.NOT.PARLL) RETURN
 
-!TIMG      CALL SWTSTA(203)
+      CALL SWTSTA(203)
 
       NNEIGH = IBLKAD(1)
 
@@ -3401,7 +3401,7 @@
 
       END DO
 
-!TIMG      CALL SWTSTO(203)
+      CALL SWTSTO(203)
 
       RETURN
       END

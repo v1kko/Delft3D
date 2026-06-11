@@ -254,7 +254,9 @@
 !
 !     processing of output requests
 !
+      call swtsta(289)
       IF (NPTST.GT.0) CALL AC2TST (XYTST, AC2 ,KGRPNT)                    30.21
+      call swtsto(289)
 !
       IF (NREOQ.EQ.0) THEN
         CALL MSGERR (1, 'no output requested')                            40.31
@@ -278,9 +280,11 @@
 !
         RTYPE = CORQ%RQTYPE                                               40.31
         SNAME = CORQ%PSNAME                                               40.31
+        call swtsta(290)
         CALL SWORDC (CORQ%OQI, CORQ%OQR, CORQ%IVTYP, RTYPE,               40.31 30.90
      &               SNAME, NVOQP, OQPROC, BKC, VOQR, OURQT(IRQ),         40.51
      &               LOGACT)                                              30.00
+        call swtsto(290)
         IF (.NOT.LOGACT) THEN                                             40.31 30.00
            CORQ => CORQ%NEXTORQ                                           40.31
            GOTO 70                                                        40.31 30.00
@@ -292,6 +296,7 @@
   16    FORMAT (' SWAN is processing output request ', I4)                40.41
 !
         CUOPS => FOPS                                                     40.31
+        call swtsta(288)
         DO                                                                40.31
           IF (CUOPS%PSNAME.EQ.SNAME) EXIT                                 40.31
           IF (.NOT.ASSOCIATED(CUOPS%NEXTOPS)) THEN                        40.31
@@ -302,6 +307,7 @@
           END IF                                                          40.31
           CUOPS => CUOPS%NEXTOPS                                          40.31
         END DO                                                            40.31
+        call swtsto(288)
 !
         IF (ITEST.GE.80 .OR. IOUTES .GE. 10)
      &  WRITE (PRTEST, 22) IRQ, NVOQP, RTYPE, SNAME
@@ -312,10 +318,13 @@
 !
         STYPE = CUOPS%PSTYPE                                              40.31
         MIP   = CUOPS%MIP                                                 40.31
+
+        call swtsta(291)
         CALL SWODDC (CUOPS%OPI, CUOPS%OPR, SNAME, STYPE, MIP, MXK,        40.31
      &               MYK, XNLEN, YNLEN, MXN, MYN, XPCN, YPCN, ALPCN,
      &               XCGRID,YCGRID,RTYPE)                                 40.00
 !
+        call swtsto(291)
 !       assign memory to array VOQ (contains output quantities for all
 !                                   output points)
         ALLOCATE(VOQ(MIP*NVOQP))                                          40.31
@@ -332,6 +341,7 @@
 !
 !       call SWOEXC to calculate quantities dependent only on coordinates
 !
+        call swtsta(292)
         CALL SWOEXC (STYPE               ,                                40.31
      &               CUOPS%OPI           ,CUOPS%OPR           ,           40.31
      &               CUOPS%XP            ,CUOPS%YP            ,           40.31
@@ -340,9 +350,11 @@
      &               VOQ(1+3*MIP)        ,KGRPNT              ,           40.31 30.90
      &               XCGRID              ,YCGRID              ,           30.21
      &               CROSS                                    )           40.86 40.00
+        call swtsto(292)
 !
 !       Compute wave-induced force on unstructured grid                   40.80
 !
+        call swtsta(293)
         IF (OQPROC(20) .AND. OPTG.EQ.5) THEN                              40.80
            ALLOCATE(FORCE(nverts,2))                                      40.80
            CALL SwanComputeForce ( FORCE(1,1), FORCE(1,2), AC2,           40.80
@@ -351,16 +363,19 @@
         ELSE                                                              40.80
            ALLOCATE(FORCE(0,0))                                           40.80
         ENDIF                                                             40.80
+        call swtsto(293)
 !
 !       call SWOEXD to interpolate quantities which are computed during the
 !       SWAN computation, such as Qb, Dissipation, Ursell etc.
 !
+        call swtsta(294)
         CALL SWOEXD (OQPROC, MIP, VOQ(1+2*MIP),                           40.31 30.90
      &               VOQ(1+3*MIP), VOQR, VOQ(1),                          40.31 30.90
      &               COMPDA, KGRPNT, FORCE, CROSS, IONOD                  40.86 40.80 40.31
 !ADC     &               ,IRQ                                                 41.36
 !PUN     &               ,IRQ                                                 41.36
      &              )
+        call swtsto(294)
 !PUN        IF (STPNOW()) RETURN
 !
         DEALLOCATE(FORCE)                                                 40.80
@@ -374,6 +389,8 @@
 !         call SWOEXA to compute quantities for which spectrum is needed
 !         (except wave-induced force)
 !
+
+        call swtsta(295)
           CALL SWOEXA (OQPROC              ,BKC                 ,
      &                 MIP                 ,VOQ(1+2*MIP)        ,         40.31 30.90
      &                 VOQ(1+3*MIP)        ,VOQR                ,         40.31 30.90
@@ -383,11 +400,14 @@
      &                 SPCDIR              ,NE                  ,         40.31 30.90
      &                 NED                 ,KGRPNT              ,         40.31 30.90
      &                 COMPDA(1,JDP2)      ,CROSS               )         40.86
+
+        call swtsto(295)
 !
 !         call SWOEXF to compute wave-driven force on regular grid
 !
-          IF (OQPROC(20) .AND. OPTG.NE.5)                                 40.80 40.13
-     &      CALL SWOEXF (MIP                 ,VOQ(1+2*MIP)         ,      40.31 30.90
+        call swtsta(296)
+          IF (OQPROC(20) .AND. OPTG.NE.5)   then                              40.80 40.13
+           CALL SWOEXF (MIP                 ,VOQ(1+2*MIP)         ,      40.31 30.90
      &                   VOQ(1+3*MIP)        ,VOQR                 ,      40.31 30.90
      &                   VOQ(1)              ,AC2                  ,      40.31 30.90
      &                   COMPDA(1,JDP2)      ,SPCSIG               ,      30.72
@@ -397,6 +417,8 @@
      &                   XCGRID              ,YCGRID               ,      30.72
      &                   COMPDA(1,JHS)       ,IONOD                       40.31
      &                                                             )
+      endif
+        call swtsto(296)
 !
           DEALLOCATE(ACLOC)                                               40.31
         ENDIF
@@ -413,6 +435,7 @@
 !
 !       ***** block output *****
         IF (RTYPE(1:3) .EQ. 'BLK') THEN
+        call swtsta(297)
           IF (PARLL) THEN                                                 40.31
 !PUN          IF (MNPROC>1) THEN                                              41.36
              CALL SWBLKP ( CORQ%OQI, CORQ%IVTYP, MXK, MYK, VOQR,          40.31
@@ -422,12 +445,14 @@
      &                     CORQ%FAC, SNAME, MXK, MYK, IRQ, VOQR,          40.51 40.31
      &                     VOQ(1) )                                       40.51 40.31
           END IF                                                          40.31
+        call swtsto(297)
           IF (STPNOW()) RETURN                                            34.01
           GOTO 68                                                         40.00
         ENDIF
 !
 !       ***** table output *****
         IF (RTYPE(1:3) .EQ. 'TAB') THEN
+        call swtsta(298)
           IF (PARLL.AND.(RTYPE.EQ.'TABC')) THEN
 !PUN!NCF          IF (MNPROC>1.AND.(RTYPE.EQ.'TABC')) THEN
 !            --- use "block" intermediate file facility to pass data between cores
@@ -438,6 +463,7 @@
 !NNCF         CALL SWTABP ( RTYPE, CORQ%OQI, CORQ%IVTYP, SNAME,
      &                  MIP, VOQR, VOQ(1), IONOD )                        40.51 40.31
           ENDIF
+        call swtsto(298)
           IF (STPNOW()) RETURN                                            34.01
           GOTO 68                                                         40.00
         ENDIF
@@ -449,9 +475,11 @@
           ELSE
              ALLOCATE(AUX1(3*MSC))                                        40.31
           ENDIF
+        call swtsta(287)
           CALL SWSPEC ( RTYPE, CORQ%OQI, CORQ%OQR, MIP, VOQR, VOQ(1),     41.40 40.31
      &                  AC2, AUX1, SPCSIG, SPCDIR, COMPDA(1,JDP2),        40.90 40.31
      &                  KGRPNT, CROSS, IONOD )                            40.31
+        call swtsto(287)
           IF (STPNOW()) RETURN                                            34.01
           DEALLOCATE(AUX1)                                                40.31
           GOTO 68                                                         40.00
@@ -1247,18 +1275,25 @@
         ELSE
           DYQ = 0.01
         ENDIF
-        IP    = 0
+        call SWTSTA(286)
+!$omp parallel default(none) shared(XP, YP, COSPQ, SINPQ, MYQ, MXQ)
+!$omp+shared(DXQ, DYQ, XPQ, YPQ)
+!$omp do private(IYQ, IXQ, YY, XP1, YP1, XX, IP) collapse(2)
         DO  11  IYQ = 1, MYQ                                              30.72
-          YY  = (IYQ-1)*DYQ
-          XP1 = XPQ - YY*SINPQ
-          YP1 = YPQ + YY*COSPQ
           DO  10  IXQ = 1, MXQ
+            YY  = (IYQ-1)*DYQ
+            XP1 = XPQ - YY*SINPQ
+            YP1 = YPQ + YY*COSPQ
             XX = (IXQ-1)*DXQ
-            IP = IP+1
+            IP = IXQ + MXQ*(IYQ-1)
             XP(IP) = XP1 + XX*COSPQ
             YP(IP) = YP1 + XX*SINPQ
    10     CONTINUE                                                        30.72
    11   CONTINUE                                                          30.72
+        !$omp end do
+        !$omp end parallel
+
+        call SWTSTO(286)
       ELSE IF (PSTYPE .EQ. 'H') THEN                                      30.21
         XCMAX = OPR(1)                                                    40.31
         YCMAX = OPR(2)                                                    40.31
@@ -1316,14 +1351,16 @@
  65       FORMAT('XCMIN        ,XCMAX  ,YCMIN     ,YCMAX    ,XPMIN',
      &           '   ,XPMAX     ,YPMIN    ,YPMAX   ',/,8(1X,E9.3),/)
         ENDIF
-        YY    = YCMIN - DCYQ
-        IP    = 0
+        call SWTSTA(285)
+!$omp parallel default(none) shared(XC, YC, XP, YP, XCGRID, YCGRID)
+!$omp+shared(MYQ,MXQ,DCYQ,DCXQ,MXF,MYF,KGRPNT,OVEXCV, YCMIN, XCMIN)
+!$omp+shared(MXC, MYC, ITEST, PRTEST)
+!$omp do collapse(2) private(IYQ,IXQ,YY,XX,IP,XPP,YPP)
         DO 15 IYQ = 1 ,MYQ
-          XX = XCMIN - DCXQ
-          YY = YY    + DCYQ
           DO 16 IXQ = 1 ,MXQ
-            IP = IP + 1
-            XX = XX + DCXQ
+            YY = YCMIN + ( IYQ - 1 ) * DCYQ 
+            XX = XCMIN + ( IXQ - 1 ) * DCXQ 
+            IP = IXQ + MXQ * (IYQ-1)
             XC(IP) = XX - REAL(MXF) + 1.                                  40.31
             YC(IP) = YY - REAL(MYF) + 1.                                  40.31
             IF ( XC(IP).GE.-0.01 .AND. XC(IP).LE.REAL(MXC-1)+0.01 .AND.   40.31
@@ -1344,6 +1381,9 @@
      &      XP(IP), YP(IP), XC(IP), YC(IP)
  16       CONTINUE
  15     CONTINUE
+        !$omp end do
+        !$omp end parallel
+        call SWTSTO(285)
         GOTO 85                                                           40.86
       ELSE IF (PSTYPE.EQ.'C' .OR. PSTYPE.EQ.'P' .OR.                      20.6x
      &         PSTYPE.EQ.'N' .OR. PSTYPE.EQ.'U' ) THEN                    40.80
@@ -1358,6 +1398,16 @@
   62  FORMAT (' SWOEXC, transf. coeff.:', 8(1X,E12.4))
 !     *** The transformation to computational grid depends ***
 !     *** on the grid type: regular(1) , curvilinear(3)    ***
+      call SWTSTA(284)
+!$omp parallel default(none) shared(XC, YC, OPTG, SINPC, COSPC)
+!$omp+shared(DX, YP, XP, DY, KREPTX, MIP, ONED, XCP, YCP)
+!$omp+shared(ITEST, PRTEST)
+!$omp do private(IP, XPA, YPA, ITMP1, ITMP2, ITMP3, ITMP4)
+!$omp+private(ITMP5, ITMP6, RTMP1, RTMP2, RTMP3, RTMP4, XCA, YCA)
+!$omp+firstprivate(NGRBND, XCLMIN, XCLMAX, YCLMIN, YCLMAX, YCGMIN)
+!$omp+firstprivate(MXC, MXF, MYF, MYC, MCGRD)
+!$omp+firstprivate(MXCGL, MYCGL, MCGRDGL, NGRBGL, XCGMIN, XCGMAX)
+!$omp+firstprivate(YCGMAX, KGRPGL, XGRDGL, YGRDGL, KGRBGL)
       DO 70 IP=1, MIP
         IF (OPTG .EQ. 1) THEN                                             30.2x
           XC(IP) = (XCP + XP(IP)*COSPC + YP(IP)*SINPC) / DX
@@ -1411,13 +1461,18 @@
         IF (ITEST.GE.250) WRITE(PRTEST,63) XP(IP), YP(IP),
      &                                     XC(IP), YC(IP)
   70  CONTINUE
+!$omp end do
+!$omp end parallel
+      call SWTSTO(284)
   63  FORMAT (' SWOEXC, PROBLEM  COORD:', 2(1X,F12.4),/,
      &        '         COMPUT   COORD:', 2(1X,F12.4))
 !
 !     find crossings of obstacles between output and grid points          40.86
 !
+      call SWTSTA(283)
   85  IF (OPTG.NE.5)
      &   CALL SWOBSTO (XCGRID,YCGRID,XP,YP,XC,YC,KGRPNT,CROSS,MIP)        40.86
+      call SWTSTO(283)
 !
       RETURN
       END
@@ -3259,6 +3314,27 @@
 !
 !     loop over all output points
 !
+!!$omp parallel default(none) shared(MIP, VOQ, OVEXCV, OPTG, KREPTX)
+!!$omp+shared(XC, YC, MYC, MXC, AC2, KGRPNT, DEPXY, CROSS, FLUX)
+!!$omp+shared(LCOMPGRD, XOFFS, YOFFS, PWTAIL, OUTPAR, MDC, MSC)
+!!$omp+shared(SPCSIG, DDIR, SPCDIR, WK, ITEST, PRINTF, PI2, OVSNAM)
+!!$omp+shared(PI, BNAUT, ALCQ, FRINTF, FRINTH, ICUR, BKC, PRTEST)
+!!$omp+shared(IOUTES, INRHOG, RHO, GRAV, COSCQ, SINCQ, IVOTP)
+!!$omp+shared(OVSVTY)
+!
+!!$omp do private(DEP, ACLOC, EXCPT, FLOC, XP, YP, EFTAIL, IVTYPE)
+!!$omp+private(ETOT, DS, EAD, EHFR, FMIN, FMAX, ECS, FSWELL)
+!!$omp+private(CIA, CIB, DSSW, APTOT, EPTOT, TPER, EEX, EEY)
+!!$omp+private(DIRDEG, SIG2P, PPTAIL, APTAIL, EPTAIL, AHFR )
+!!$omp+private(EMAX, ED, EMAXD, ETD, EMAXU)
+!!$omp+private(SIG1, SIG2, SIG3, E1, E2, E3, P, Q, R, T, A, SIGP)
+!!$omp+private(IDIRM, ETF, EDI, FF, ESTOT, SIG, EADD, DEPLOC)
+!!$omp+private(UXLOC, UYLOC, CEX, CEY, DSIG, CGE, SX, SY, EKTOT )
+!!$omp+private(SKK, CETAIL, CKTAIL, WLMEAN, EFTOT, ETAIL, THETA)
+!!$omp+private(UXD, OMEG, OMEG1P, OMEG2, ITP, TM02, ECTOT, ECTAIL)
+!!$omp+private(FND, COSFND, SINFND, COSFN1, SINFN1, COSFN2, SINFN2)
+!!$omp+private(CIAC, CIBC, CIAS, CIBS, CTAIL, OMEG1, STPNS, QP)
+!!$omp+private(DIMXPT, XPT, NP, NOSWLL, IPTSW, UABS, UDIR)
       DO 800 IP=1,MIP
         DEP = VOQ(IP,VOQR(4))
 !
@@ -4734,6 +4810,8 @@
  730    CONTINUE
 !
  800  CONTINUE
+!!$omp end do
+!!$omp end parallel
 !
       IF (ALLOCATED(FLUX)) DEALLOCATE(FLUX)
       IF (ALLOCATED(FLOC)) DEALLOCATE(FLOC)
@@ -5169,8 +5247,8 @@
 !                      terminated or not
 !     STRACE           Tracing routine for debugging
 !     SWEXCHG          exchanges AC2 at subdomain boundaries
-!TIMG!     SWTSTA           Start timing for a section of code
-!TIMG!     SWTSTO           Stop timing for a section of code
+!     SWTSTA           Start timing for a section of code
+!     SWTSTO           Stop timing for a section of code
 !
       LOGICAL STPNOW
 !
@@ -5231,7 +5309,7 @@
 !         within distributed-memory environment                           40.31
 !
       IF (PARLL) THEN                                                     40.41
-!TIMG         CALL SWTSTA(213)                                                 40.31
+         CALL SWTSTA(213)                                                 40.31
          DO ID = 1, MDC                                                   40.31
             DO IS = 1, MSC                                                40.31
                AC2LOC(:) = AC2(ID,IS,:)                                   40.31
@@ -5240,7 +5318,7 @@
                AC2(ID,IS,:) = AC2LOC(:)                                   40.31
             END DO                                                        40.31
          END DO                                                           40.31
-!TIMG         CALL SWTSTO(213)                                                 40.31
+         CALL SWTSTO(213)                                                 40.31
          IF (STPNOW()) RETURN                                             40.31
       END IF
 !

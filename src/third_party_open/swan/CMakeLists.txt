@@ -45,6 +45,7 @@ endif(WIN32)
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/ocpids.F
                             ${CMAKE_CURRENT_SOURCE_DIR}/src/swancom1.F
                             ${CMAKE_CURRENT_SOURCE_DIR}/src/swanmain.F
+                            ${CMAKE_CURRENT_SOURCE_DIR}/src/swanser.for
                             ${CMAKE_CURRENT_SOURCE_DIR}/src/swanparll.F
                             ${CMAKE_CURRENT_SOURCE_DIR}/src/swmod2.F
                             PROPERTIES COMPILE_OPTIONS "${file_preprocessor_flag}")
