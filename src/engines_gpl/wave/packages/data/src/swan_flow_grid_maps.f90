@@ -811,6 +811,12 @@ contains
       if (outfld%n_outpars > 0) then
          allocate (outfld%add_out_vals(outfld%mmax, outfld%nmax, outfld%n_outpars))
          allocate (outfld%add_out_names(outfld%n_outpars))
+      else
+         ! gfortran dereferences a disassociated pointer's descriptor when it is
+         ! passed to an explicit-shape (dimension(*)) dummy, even if never used
+         ! (hisout/read_swan_output). Allocate zero-size so the descriptor is valid.
+         allocate (outfld%add_out_vals(outfld%mmax, outfld%nmax, 0))
+         allocate (outfld%add_out_names(0))
       end if
       !
       ! Initialise arrays

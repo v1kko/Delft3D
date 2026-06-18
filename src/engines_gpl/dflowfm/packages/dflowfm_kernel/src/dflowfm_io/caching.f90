@@ -58,9 +58,9 @@ module unstruc_caching
 
    logical, private :: cache_success
 
-   character(len=20), dimension(5), private :: section = ['OBSERVATIONS        ', &
-                                                          'FIXED WEIRS         ', &
-                                                          'CROSS_SECTIONS      ', &
+   character(len=20), dimension(5), private :: section = [character(len=20):: 'OBSERVATIONS', &
+                                                          'FIXED WEIRS', &
+                                                          'CROSS_SECTIONS', &
                                                           'DRY_POINTS_AND_AREAS', &
                                                           'THIN_DAMS']
    integer, parameter, private :: key_obs = 1
@@ -680,8 +680,19 @@ contains
       number_thin_dams = size(thin_dams, 1)
       if (number_thin_dams > 0) then
          do i = 1, number_thin_dams
-            number_flow_links = size(thin_dams(i)%ln)
-            number_polyline_points = size(thin_dams(i)%xp)
+            ! Guard size() with allocated(): in an MPI partition a thin-dam entry may
+            ! have these allocatable components unallocated, and gfortran returns a
+            ! garbage size for an unallocated allocatable (memcpy overrun on write).
+            if (allocated(thin_dams(i)%ln)) then
+               number_flow_links = size(thin_dams(i)%ln)
+            else
+               number_flow_links = 0
+            end if
+            if (allocated(thin_dams(i)%xp)) then
+               number_polyline_points = size(thin_dams(i)%xp)
+            else
+               number_polyline_points = 0
+            end if
             write (lun) number_flow_links, number_polyline_points
             write (lun) thin_dams(i)%np, thin_dams(i)%lnx
             if (number_polyline_points > 0) then

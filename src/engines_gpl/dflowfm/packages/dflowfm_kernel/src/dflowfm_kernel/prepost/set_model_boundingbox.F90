@@ -68,6 +68,10 @@ contains
 
       ierr = DFM_NOERR
 
+      ! gfortran does not zero-initialize local pointers; reallocP() below tests
+      ! associated(lonn)/associated(latn) and would free a garbage pointer.
+      nullify(lonn, latn)
+
       make_latlon = 0
 #ifdef HAVE_PROJ
       if (jsferic == 0) then

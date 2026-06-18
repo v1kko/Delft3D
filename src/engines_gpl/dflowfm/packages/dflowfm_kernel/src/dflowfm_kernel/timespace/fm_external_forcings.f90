@@ -122,6 +122,11 @@ module fm_external_forcings
    public :: set_external_forcings
    public :: calculate_wind_stresses
    public :: sourcesink_parse_coordinates
+   ! Procedures called from the fm_external_forcings_* submodules. They must be public so that
+   ! GNU Fortran emits them as global (linkable) symbols across separately-compiled submodule objects.
+   public :: addtimespacerelation_boundaries, ini_alloc_laterals, init_registered_items
+   public :: init_threttimes, print_error_message, quantity_pli_combination_is_registered
+   public :: register_quantity_pli_combination, select_wave_variables_subgroup
 
    procedure(fill_open_boundary_cells_with_inner_values_any), pointer :: fill_open_boundary_cells_with_inner_values !< boundary update routine to be called
 

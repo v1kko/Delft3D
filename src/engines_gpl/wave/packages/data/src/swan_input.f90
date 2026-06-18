@@ -2285,6 +2285,12 @@ contains
       sr%nobst = nobst
       sr%nscr = nobstpnt
       !
+      ! Curves are not read/supported in this code path, but the curve arrays
+      ! (nclin, xpcu, ypcu) are passed to write_swan_inp as explicit-shape
+      ! arguments. Passing unassociated pointers there crashes gfortran's
+      ! copy-in (ifort tolerated it for size 0), so allocate them to size ncrv.
+      sr%ncrv = 0
+      !
       istat = 0
       allocate (sr%trane(nobst), stat=istat)
       if (istat == 0) allocate (sr%f(nobst), stat=istat)
@@ -2296,6 +2302,9 @@ contains
       if (istat == 0) allocate (sr%nlin(nobst), stat=istat)
       if (istat == 0) allocate (sr%xpob(nobstpnt), stat=istat)
       if (istat == 0) allocate (sr%ypob(nobstpnt), stat=istat)
+      if (istat == 0) allocate (sr%nclin(sr%ncrv), stat=istat)
+      if (istat == 0) allocate (sr%xpcu(sr%ncrv), stat=istat)
+      if (istat == 0) allocate (sr%ypcu(sr%ncrv), stat=istat)
       !
       if (istat /= 0) then
          write (*, *) 'SWAN_INPUT: memory alloc error (nobst)'

@@ -458,6 +458,7 @@ contains
          weight%indices = ec_undef_int
          if (associated(weight%weightFactors)) deallocate (weight%weightFactors)
          allocate (weight%weightFactors(4, n_points))
+         if (associated(weight%substndx)) deallocate (weight%substndx)
          allocate (weight%substndx(n_points))
          weight%weightFactors = ec_undef_hp
          weight%substndx = 0
@@ -474,9 +475,11 @@ contains
             iimin = nsx
             jjmin = nsy
 
-            if (connection%converterPtr%ofType == convType_netcdf) then
-               issparse = 1 ! sparse storage
-            end if
+            ! Disabled sparse storage for gfortran compatibility (free(): invalid pointer in SetSparsityPattern)
+            ! if (connection%converterPtr%ofType == convType_netcdf) then
+            !    issparse = 1 ! sparse storage
+            ! end if
+            issparse = 0
 
             if (issparse == 1) then
                call realloc(imask, [nsx, nsy], fill=0)
